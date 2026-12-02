@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Sentinel Firewall</title><link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="brand-mark">S</div><p class="eyebrow">CNS SECURITY LAB</p>
+    <h1>Firewall Console</h1><p class="muted">Sign in to manage your simulated network perimeter.</p>
+    <form id="login-form">
+      <label>Username<input name="username" autocomplete="username" value="admin" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Enter password" required></label>
+      <p class="form-error" id="login-error"></p>
+      <button class="button primary full" type="submit">Sign in securely <span>→</span></button>
+    </form>
+    <div class="demo-hint"><span class="status-dot"></span> Demo access <b>admin</b> / <b>admin123</b></div>
+    <p class="login-foot">Local simulation · No real network traffic is captured</p>
+  </main>
+  <script>
+    document.getElementById("login-form").addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const body = Object.fromEntries(new FormData(event.currentTarget));
+      const error = document.getElementById("login-error");
+      try {
+        const response = await fetch("/api/login", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Unable to sign in.");
+        location.href = "/dashboard.html";
+      } catch (e) { error.textContent = e.message; }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · Sentinel</title><link rel="stylesheet" href="/static/css/style.css"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head>
+<body><div class="app-shell">
+  <aside class="sidebar"><a class="brand" href="/dashboard.html"><span class="brand-mark small">S</span><span>Sentinel <small>FIREWALL LAB</small></span></a><nav class="nav-links">
+    <a class="active" href="/dashboard.html">◫ <span>Overview</span></a><a href="/topology.html">⌘ <span>Topology</span></a><a href="/rules.html">☷ <span>Firewall rules</span></a><a href="/simulator.html">▷ <span>Packet simulator</span></a><a href="/logs.html">▤ <span>Event logs</span></a><a href="/settings.html">⚙ <span>Settings</span></a>
+  </nav><div class="sidebar-bottom"><span class="status-dot"></span> Simulator online <small>LOCAL ENVIRONMENT</small></div></aside>
+  <main class="main-content"><header class="topbar"><div><p class="eyebrow">NETWORK SECURITY / OVERVIEW</p><h1>Security dashboard</h1></div><div class="top-actions"><span class="live-pill"><i></i> SIMULATION LIVE</span><button class="icon-button" id="logout-btn" title="Sign out">↗</button></div></header>
+    <div class="content">
+      <section class="welcome-row"><div><h2>Firewall overview</h2><p class="muted">Monitor packet decisions and simulated threats across your network.</p></div><a class="button primary" href="/simulator.html">＋ Test a packet</a></section>
+      <section class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>Total packets</span><span class="stat-icon blue">⌁</span></div><strong id="stat-total">—</strong><small>SIMULATED INSPECTIONS</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Allowed</span><span class="stat-icon green">✓</span></div><strong id="stat-allowed">—</strong><small class="green-text">POLICY PERMITTED</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Blocked</span><span class="stat-icon red">⊘</span></div><strong id="stat-blocked">—</strong><small class="red-text">TRAFFIC DENIED</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Detected attacks</span><span class="stat-icon orange">⌁</span></div><strong id="stat-attacks">—</strong><small class="orange-text">HIGH / CRITICAL RISK</small></article>
+      </section>
+      <section class="stats-grid compact-stats">
+        <article class="mini-stat"><span>Active rules</span><strong id="stat-rules">—</strong></article><article class="mini-stat"><span>Blacklisted IPs</span><strong id="stat-ips">—</strong></article>
+        <article class="mini-stat"><span>Firewall status</span><strong id="fw-status" class="green-text">—</strong></article><article class="mini-stat"><span>Latest alert</span><strong id="alert-count">—</strong></article>
+      </section>
+      <section class="chart-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h3>Traffic decisions</h3><p>Allowed vs blocked packets</p></div><span class="subtle-tag">ALL TIME</span></div><div class="chart-wrap doughnut-wrap"><canvas id="decision-chart"></canvas></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Protocol distribution</h3><p>Inspected traffic by protocol</p></div><span class="subtle-tag">TCP / UDP / ICMP</span></div><div class="chart-wrap"><canvas id="protocol-chart"></canvas></div></article>
+        <article class="panel chart-panel wide"><div class="panel-heading"><div><h3>Packet activity</h3><p>Recent simulated inspections</p></div><span class="subtle-tag">LAST 24 HOURS</span></div><div class="chart-wrap line-wrap"><canvas id="timeline-chart"></canvas></div></article>
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>Top blocked sources</h3><p>Source IPs by denied packets</p></div></div><div class="chart-wrap"><canvas id="blocked-chart"></canvas></div></article>
+      </section>
+      <section class="panel"><div class="panel-heading"><div><h3>Recent security alerts</h3><p>Latest high-priority events detected by IDS</p></div><a href="/logs.html" class="text-link">View logs →</a></div><div id="recent-alerts" class="alert-list"></div></section>
+      <footer>Advanced Firewall Rule Simulation and Packet Filtering System <span>· CNS Course Project</span></footer>
+    </div>
+  </main>
+</div><div id="toast" class="toast"></div><script src="/static/js/main.js"></script><script src="/static/js/charts.js"></script><script src="/static/js/dashboard.js"></script></body></html>

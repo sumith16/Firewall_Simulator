@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111c">
+  <title>Network topology · Sentinel</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/topology.css">
+</head>
+<body class="topology-page">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/dashboard.html"><span class="brand-mark small">S</span><span>Sentinel <small>FIREWALL LAB</small></span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/dashboard.html">◫ <span>Overview</span></a>
+        <a class="active" href="/topology.html">⌘ <span>Topology</span></a>
+        <a href="/rules.html">☷ <span>Firewall rules</span></a>
+        <a href="/simulator.html">▷ <span>Packet simulator</span></a>
+        <a href="/logs.html">▤ <span>Event logs</span></a>
+        <a href="/settings.html">⚙ <span>Settings</span></a>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Simulator online<small>LOCAL ENVIRONMENT</small></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow">SECURITY OPERATIONS / NETWORK MAP</p><h1>Network topology</h1></div>
+        <div class="top-actions">
+          <span class="live-pill"><i></i><span id="connection-state">LOCAL MONITORING</span></span>
+          <button class="icon-button" id="logout-btn" title="Sign out" aria-label="Sign out">↗</button>
+        </div>
+      </header>
+
+      <div class="content topology-content">
+        <section class="topology-intro">
+          <div><h2>Enterprise perimeter</h2><p>Live packet inspection across the Internet edge, DMZ and trusted LAN.</p></div>
+          <div class="topology-clock"><span class="clock-dot"></span><span id="topology-clock">LOCAL SIMULATION</span></div>
+        </section>
+
+        <section class="topology-kpis" aria-label="Network statistics">
+          <article class="topology-kpi"><div><span class="kpi-label">Firewall</span><span class="kpi-icon kpi-green">◈</span></div><strong id="metric-firewall">ACTIVE</strong><small><i class="tiny-status"></i><span id="metric-rules">— active rules</span></small></article>
+          <article class="topology-kpi"><div><span class="kpi-label">Packets allowed</span><span class="kpi-icon kpi-blue">↗</span></div><strong id="metric-allowed">0</strong><small class="kpi-caption">POLICY PERMITTED</small></article>
+          <article class="topology-kpi"><div><span class="kpi-label">Packets blocked</span><span class="kpi-icon kpi-red">⊘</span></div><strong id="metric-blocked">0</strong><small class="kpi-caption">THREATS STOPPED</small></article>
+          <article class="topology-kpi"><div><span class="kpi-label">Throughput</span><span class="kpi-icon kpi-orange">⌁</span></div><strong><span id="metric-throughput">0.00</span><em> Mbps</em></strong><small class="kpi-caption">SIMULATED INSPECTION RATE</small></article>
+        </section>
+
+        <section class="topology-layout">
+          <aside class="topology-rail left-rail">
+            <article class="topology-panel device-list-panel">
+              <div class="rail-heading"><div><span class="section-kicker">ASSETS</span><h3>Network devices</h3></div><span class="count-chip" id="device-count">—</span></div>
+              <label class="device-search"><span aria-hidden="true">⌕</span><input id="device-search" type="search" placeholder="Find device" aria-label="Find device"></label>
+              <div class="device-list" id="device-list" aria-live="polite"></div>
+              <div class="zone-summary">
+                <span class="section-kicker">ZONE HEALTH</span>
+                <div><i class="zone-dot internet-dot"></i><span>Internet / untrusted</span><b id="zone-internet">—</b></div>
+                <div><i class="zone-dot dmz-dot"></i><span>External DMZ</span><b id="zone-dmz">—</b></div>
+                <div><i class="zone-dot lan-dot"></i><span>Trusted LAN</span><b id="zone-lan">—</b></div>
+              </div>
+            </article>
+          </aside>
+
+          <section class="topology-center">
+            <article class="topology-panel map-panel">
+              <div class="map-heading">
+                <div><span class="section-kicker">NETWORK FABRIC</span><h3>Live topology</h3><p>Click a device to inspect its status and packet history.</p></div>
+                <div class="map-legend"><span><i class="legend-line normal"></i>Trusted</span><span><i class="legend-line dmz"></i>DMZ</span><span><i class="legend-line blocked"></i>Blocked</span></div>
+              </div>
+              <div class="map-toolbar">
+                <label class="intensity-control">Traffic intensity
+                  <select id="traffic-intensity" aria-label="Traffic intensity">
+                    <option value="LOW">Low</option><option value="MEDIUM" selected>Medium</option><option value="HIGH">High</option><option value="ATTACK">Attack mode</option>
+                  </select>
+                </label>
+                <div class="map-toggles">
+                  <label><input id="toggle-labels" type="checkbox" checked><span>Packet labels</span></label>
+                  <label><input id="toggle-lines" type="checkbox" checked><span>Links</span></label>
+                  <label><input id="toggle-attacks" type="checkbox"><span>Attack traffic</span></label>
+                </div>
+              </div>
+
+              <div class="map-stage" id="map-stage">
+                <div class="map-grid" aria-hidden="true"></div>
+                <svg id="network-map" viewBox="0 0 1200 700" role="img" aria-label="Enterprise network showing Internet, firewall, DMZ and trusted LAN">
+                  <defs>
+                    <linearGradient id="firewall-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#173d39"/><stop offset="1" stop-color="#10252e"/></linearGradient>
+                    <linearGradient id="zone-dmz-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#211e27"/><stop offset="1" stop-color="#151a25"/></linearGradient>
+                    <linearGradient id="zone-lan-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#102328"/><stop offset="1" stop-color="#121b25"/></linearGradient>
+                    <filter id="device-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <filter id="packet-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                    <symbol id="icon-cloud" viewBox="0 0 40 32"><path d="M10 26h20a7 7 0 0 0 1-14 11 11 0 0 0-21-2 8 8 0 0 0 0 16Z"/></symbol>
+                    <symbol id="icon-router" viewBox="0 0 40 36"><path d="M20 5v8M8 11l5 5M32 11l-5 5M5 18h30v13H5z"/><circle cx="12" cy="25" r="1.5"/><circle cx="20" cy="25" r="1.5"/><path d="M27 25h4"/></symbol>
+                    <symbol id="icon-firewall" viewBox="0 0 40 40"><path d="M20 3 34 8v11c0 9-6 15-14 18C12 34 6 28 6 19V8l14-5Z"/><path d="M13 14h14M13 20h14M13 26h9M19 11v6M25 17v6M17 23v6"/></symbol>
+                    <symbol id="icon-switch" viewBox="0 0 40 34"><rect x="4" y="7" width="32" height="20" rx="4"/><path d="M10 14h3M17 14h3M24 14h3M10 21h3M17 21h3M24 21h3"/></symbol>
+                    <symbol id="icon-server" viewBox="0 0 36 40"><rect x="5" y="3" width="26" height="10" rx="2"/><rect x="5" y="15" width="26" height="10" rx="2"/><rect x="5" y="27" width="26" height="10" rx="2"/><circle cx="10" cy="8" r="1"/><circle cx="10" cy="20" r="1"/><circle cx="10" cy="32" r="1"/><path d="M15 8h11M15 20h11M15 32h11"/></symbol>
+                    <symbol id="icon-desktop" viewBox="0 0 40 38"><rect x="4" y="4" width="32" height="23" rx="3"/><path d="M20 27v6M13 34h14M9 10h22"/></symbol>
+                    <symbol id="icon-printer" viewBox="0 0 40 38"><path d="M11 12V4h18v8M10 28H5V15h30v13h-5"/><path d="M11 23h18v11H11zM29 18h1"/></symbol>
+                    <pattern id="map-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#466174" opacity=".22"/></pattern>
+                  </defs>
+                  <rect width="1200" height="700" fill="url(#map-dots)"/>
+                  <rect class="zone-boundary dmz-boundary" x="665" y="35" width="500" height="230" rx="14" fill="url(#zone-dmz-gradient)"/>
+                  <rect class="zone-boundary lan-boundary" x="665" y="365" width="500" height="300" rx="14" fill="url(#zone-lan-gradient)"/>
+                  <text class="zone-title" x="685" y="61">EXTERNAL DMZ <tspan>· 192.168.1.0/28</tspan></text>
+                  <text class="zone-subtitle" x="685" y="79">PUBLIC-FACING SERVICES · RESTRICTED INBOUND ACCESS</text>
+                  <text class="zone-title" x="685" y="391">INTERNAL TRUSTED LAN <tspan>· 192.168.1.0/24</tspan></text>
+                  <text class="zone-subtitle" x="685" y="409">CORPORATE ENDPOINTS · SEGMENTED ACCESS</text>
+
+                  <g class="connections" id="connection-layer">
+                    <path class="connection internet-link" d="M136 300H205"/>
+                    <path class="connection internet-link" d="M315 300H424"/>
+                    <path class="connection trunk-link" d="M566 267 692 132H748"/>
+                    <path class="connection dmz-link" d="M848 132H883M848 132 965 132M748 132V204H883"/>
+                    <path class="connection trunk-link" d="M566 333 692 487H718"/>
+                    <path class="connection lan-link" d="M822 487 890 454M822 487 1035 454M822 487 890 548M822 487 1035 548M822 487 890 625M822 487 1035 625"/>
+                  </g>
+
+                  <g class="node" data-device="internet" transform="translate(82 300)" tabindex="0" role="button" aria-label="Internet network">
+                    <rect class="node-card untrusted-card" x="-62" y="-35" width="124" height="70" rx="12"/><use class="device-icon cloud-icon" href="#icon-cloud" x="-16" y="-27" width="32" height="27"/>
+                    <text class="node-name" x="0" y="12">INTERNET</text><text class="node-ip" x="0" y="27">PUBLIC NETWORK</text>
+                    <circle class="node-status status-warn" cx="48" cy="-23" r="4"/>
+                  </g>
+                  <text class="external-address" x="82" y="353">45.33.32.156 <tspan>· ATTACKER</tspan></text>
+                  <text class="external-address" x="82" y="367">203.0.113.10 <tspan>· TRUSTED OFFICE</tspan></text>
+                  <text class="external-address" x="82" y="381">8.8.8.8 <tspan>· PUBLIC DNS</tspan></text>
+                  <g class="node" data-device="isp-router" transform="translate(260 300)" tabindex="0" role="button" aria-label="ISP edge router">
+                    <rect class="node-card" x="-55" y="-35" width="110" height="70" rx="12"/><use class="device-icon" href="#icon-router" x="-15" y="-27" width="30" height="26"/>
+                    <text class="node-name" x="0" y="12">ISP ROUTER</text><text class="node-ip" x="0" y="27">203.0.113.1</text>
+                    <circle class="node-status status-online" cx="41" cy="-23" r="4"/>
+                  </g>
+
+                  <g class="node firewall-device" data-device="firewall" transform="translate(495 300)" tabindex="0" role="button" aria-label="Firewall gateway">
+                    <rect class="firewall-halo" x="-86" y="-78" width="172" height="156" rx="20"/>
+                    <rect class="node-card firewall-card" x="-71" y="-61" width="142" height="122" rx="15"/><use class="device-icon firewall-icon" href="#icon-firewall" x="-18" y="-49" width="36" height="38"/>
+                    <text class="firewall-name" x="0" y="4">SECURITY GATEWAY</text><text class="firewall-state" id="firewall-svg-status" x="0" y="22">ACTIVE · STATEFUL</text>
+                    <text class="firewall-if" x="0" y="43">WAN  ·  LAN  ·  DMZ</text><circle class="node-status status-online" cx="54" cy="-48" r="4"/>
+                    <g class="firewall-scan" aria-hidden="true"><circle cx="0" cy="0" r="48"/><path d="M0-48A48 48 0 0 1 48 0"/></g>
+                  </g>
+
+                  <g class="node" data-device="dmz-switch" transform="translate(798 132)" tabindex="0" role="button" aria-label="DMZ distribution switch">
+                    <rect class="node-card" x="-50" y="-30" width="100" height="60" rx="11"/><use class="device-icon" href="#icon-switch" x="-15" y="-24" width="30" height="25"/>
+                    <text class="node-name" x="0" y="12">DMZ SWITCH</text><text class="node-ip" x="0" y="24">SEGMENT 10</text>
+                  </g>
+                  <g class="node" data-device="web-server" transform="translate(937 132)" tabindex="0" role="button" aria-label="Public Web Server">
+                    <rect class="node-card server-card" x="-53" y="-31" width="106" height="62" rx="10"/><use class="device-icon" href="#icon-server" x="-12" y="-25" width="24" height="27"/>
+                    <text class="node-name" x="0" y="13">WEB SERVER</text><text class="node-ip" x="0" y="25">192.168.1.10 · 80/443</text><circle class="node-status status-online" cx="40" cy="-22" r="3.5"/>
+                  </g>
+                  <g class="node" data-device="reverse-proxy" transform="translate(1065 132)" tabindex="0" role="button" aria-label="Reverse Proxy">
+                    <rect class="node-card server-card" x="-54" y="-31" width="108" height="62" rx="10"/><use class="device-icon" href="#icon-server" x="-12" y="-25" width="24" height="27"/>
+                    <text class="node-name" x="0" y="13">REVERSE PROXY</text><text class="node-ip" x="0" y="25">192.168.1.18 · 443</text><circle class="node-status status-online" cx="41" cy="-22" r="3.5"/>
+                  </g>
+                  <g class="node" data-device="mail-server" transform="translate(937 204)" tabindex="0" role="button" aria-label="Mail Server">
+                    <rect class="node-card server-card" x="-53" y="-27" width="106" height="54" rx="10"/><use class="device-icon" href="#icon-server" x="-12" y="-22" width="24" height="23"/>
+                    <text class="node-name" x="0" y="13">MAIL SERVER</text><text class="node-ip" x="0" y="25">192.168.1.15 · 25/587</text>
+                  </g>
+
+                  <g class="node" data-device="core-switch" transform="translate(770 487)" tabindex="0" role="button" aria-label="Core Switch">
+                    <rect class="node-card" x="-52" y="-32" width="104" height="64" rx="11"/><use class="device-icon" href="#icon-switch" x="-16" y="-26" width="32" height="27"/>
+                    <text class="node-name" x="0" y="13">CORE SWITCH</text><text class="node-ip" x="0" y="26">VLAN 10 / 20</text>
+                  </g>
+                  <g class="node" data-device="database-server" transform="translate(937 454)" tabindex="0" role="button" aria-label="Database Server">
+                    <rect class="node-card server-card" x="-54" y="-31" width="108" height="62" rx="10"/><use class="device-icon" href="#icon-server" x="-12" y="-25" width="24" height="27"/>
+                    <text class="node-name" x="0" y="13">DATABASE</text><text class="node-ip" x="0" y="25">192.168.1.20 · 3306</text><circle class="node-status status-online" cx="42" cy="-22" r="3.5"/>
+                  </g>
+                  <g class="node" data-device="file-server" transform="translate(1082 454)" tabindex="0" role="button" aria-label="File Server">
+                    <rect class="node-card server-card" x="-54" y="-31" width="108" height="62" rx="10"/><use class="device-icon" href="#icon-server" x="-12" y="-25" width="24" height="27"/>
+                    <text class="node-name" x="0" y="13">FILE SERVER</text><text class="node-ip" x="0" y="25">192.168.1.30 · 445</text>
+                  </g>
+                  <g class="node" data-device="admin-pc" transform="translate(937 548)" tabindex="0" role="button" aria-label="Admin PC">
+                    <rect class="node-card endpoint-card" x="-54" y="-31" width="108" height="62" rx="10"/><use class="device-icon" href="#icon-desktop" x="-14" y="-25" width="28" height="27"/>
+                    <text class="node-name" x="0" y="13">ADMIN PC</text><text class="node-ip" x="0" y="25">192.168.1.50</text><circle class="node-status status-online" cx="42" cy="-22" r="3.5"/>
+                  </g>
+                  <g class="node" data-device="student-pc-1" transform="translate(1082 548)" tabindex="0" role="button" aria-label="Student PC 1">
+                    <rect class="node-card endpoint-card" x="-54" y="-31" width="108" height="62" rx="10"/><use class="device-icon" href="#icon-desktop" x="-14" y="-25" width="28" height="27"/>
+                    <text class="node-name" x="0" y="13">STUDENT PC 1</text><text class="node-ip" x="0" y="25">192.168.1.60</text><circle class="node-status status-online" cx="42" cy="-22" r="3.5"/>
+                  </g>
+                  <g class="node" data-device="student-pc-2" transform="translate(937 625)" tabindex="0" role="button" aria-label="Student PC 2">
+                    <rect class="node-card endpoint-card" x="-54" y="-29" width="108" height="58" rx="10"/><use class="device-icon" href="#icon-desktop" x="-14" y="-24" width="28" height="25"/>
+                    <text class="node-name" x="0" y="13">STUDENT PC 2</text><text class="node-ip" x="0" y="25">192.168.1.61</text>
+                  </g>
+                  <g class="node" data-device="printer" transform="translate(1082 625)" tabindex="0" role="button" aria-label="Network Printer">
+                    <rect class="node-card endpoint-card" x="-54" y="-29" width="108" height="58" rx="10"/><use class="device-icon" href="#icon-printer" x="-14" y="-24" width="28" height="25"/>
+                    <text class="node-name" x="0" y="13">PRINTER</text><text class="node-ip" x="0" y="25">192.168.1.70</text>
+                  </g>
+                  <g id="packet-layer" aria-label="Animated network packets"></g>
+                </svg>
+                <div class="inspection-card" id="inspection-card" aria-live="polite" hidden>
+                  <div class="inspection-top"><span class="scan-mark"></span><strong>FIREWALL INSPECTION</strong><button id="close-inspection" type="button" aria-label="Close packet inspection">×</button></div>
+                  <div class="inspection-fields" id="inspection-fields"></div>
+                </div>
+                <div class="map-hint"><span class="hint-key">↖</span> Select a node for device telemetry</div>
+              </div>
+              <div class="map-footer">
+                <div class="simulation-controls">
+                  <button class="button primary" id="topology-start"><span>▶</span> Start simulation</button>
+                  <button class="button secondary" id="topology-pause" disabled><span>Ⅱ</span> Pause</button>
+                  <button class="button secondary" id="topology-reset"><span>↻</span> Reset view</button>
+                </div>
+                <div class="simulation-state"><span class="state-light" id="simulation-light"></span><span id="topology-status">Ready · demo telemetry loaded</span></div>
+              </div>
+            </article>
+
+            <div class="bottom-panels">
+              <article class="topology-panel traffic-summary">
+                <div class="rail-heading"><div><span class="section-kicker">TRAFFIC ANALYTICS</span><h3>Protocol distribution</h3></div><span class="mini-tag">ALL TIME</span></div>
+                <div class="protocol-bars" id="protocol-bars"></div>
+              </article>
+              <article class="topology-panel event-panel">
+                <div class="rail-heading"><div><span class="section-kicker">EVENT TIMELINE</span><h3>Recent activity</h3></div><span class="mini-tag">LIVE</span></div>
+                <div class="event-timeline" id="event-timeline"></div>
+              </article>
+            </div>
+          </section>
+
+          <aside class="topology-rail right-rail">
+            <article class="topology-panel live-feed-panel">
+              <div class="rail-heading"><div><span class="section-kicker">PACKET TELEMETRY</span><h3>Live packet feed</h3></div><span class="live-indicator"><i></i> LIVE</span></div>
+              <div class="feed-filter-row">
+                <label class="sr-only" for="packet-filter">Filter packets</label>
+                <select id="packet-filter"><option value="ALL">All traffic</option><option value="ALLOWED">Allowed</option><option value="BLOCKED">Blocked</option><option value="SUSPICIOUS">Suspicious</option></select>
+                <span id="feed-count">0 events</span>
+              </div>
+              <div class="packet-feed" id="packet-feed" aria-live="polite"></div>
+            </article>
+            <article class="topology-panel alert-panel">
+              <div class="rail-heading"><div><span class="section-kicker">THREAT MONITOR</span><h3>Active alerts</h3></div><span class="alert-counter" id="alert-count">0</span></div>
+              <div class="alert-feed" id="alert-feed"></div>
+            </article>
+            <article class="topology-panel blocked-ip-panel">
+              <div class="rail-heading"><div><span class="section-kicker">PERIMETER WATCH</span><h3>Blocked sources</h3></div><span class="mini-tag">TOP IPs</span></div>
+              <div class="blocked-ip-list" id="blocked-ip-list"></div>
+            </article>
+          </aside>
+        </section>
+
+        <section class="device-inspector topology-panel" id="device-inspector" aria-live="polite">
+          <div class="inspector-empty"><span class="inspector-symbol">⌖</span><div><span class="section-kicker">DEVICE INSPECTOR</span><h3>Select a device to inspect telemetry</h3><p>MAC address, services, connection counters and the latest five packets will appear here.</p></div></div>
+        </section>
+        <footer>Sentinel Firewall Lab <span>·</span> Local synthetic traffic only · CNS project demonstration</footer>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="/static/js/main.js"></script>
+  <script src="/static/js/topology.js"></script>
+</body>
+</html>
